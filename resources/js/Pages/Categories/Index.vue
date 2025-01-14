@@ -78,15 +78,14 @@
             <div class="flex flex-col gap-6 mt-3">
 
                 <div>
-                    <label for="thumbnail" class="block font-bold mb-2">Thumbnail</label>
-                    <FileUpload mode="basic" name="thumbnail" customUpload @select="handleThumbnailUpload" :auto="true"
+                    <label for="photo" class="block font-bold mb-2">Photo</label>
+                    <FileUpload mode="basic" name="photo" customUpload @select="handlePhotoUpload" :auto="true"
                         accept="image/*" chooseLabel="Choose Image" class="w-full" />
-                    <!-- <small v-if="submitted && !form.thumbnail" class="text-red-500">Thumbnail is required.</small> -->
+                    <!-- <small v-if="submitted && !form.photo" class="text-red-500">Photo is required.</small> -->
                 </div>
                 <div>
-                    <img v-if="form.thumbnail || thumbnailPreview"
-                        :src="thumbnailPreview ?? resolveImagePath(form.thumbnail)" alt="Image"
-                        class="shadow-md rounded-xl w-full" style="filter: grayscale(100%)" />
+                    <img v-if="form.photo || photoPreview" :src="photoPreview ?? resolveImagePath(form.photo)"
+                        alt="Image" class="shadow-md rounded-xl w-full" style="filter: grayscale(100%)" />
                 </div>
             </div>
 
@@ -150,7 +149,7 @@ const deleteCategoriesDialog = ref(false);
 const form = useForm({
     name: null,
     is_active: 1,
-    thumbnail: null,
+    photo: null,
 });
 
 const selectedCategories = ref();
@@ -164,16 +163,16 @@ const statuses = [
     { label: 'Inactive', value: 0 },
 ];
 
-const thumbnailPreview = ref(null);
+const photoPreview = ref(null);
 
-const handleThumbnailUpload = (event) => {
+const handlePhotoUpload = (event) => {
     const file = event.files[0];
-    form.thumbnail = file;
+    form.photo = file;
 
     const reader = new FileReader();
 
     reader.onload = async (e) => {
-        thumbnailPreview.value = e.target.result;
+        photoPreview.value = e.target.result;
     };
     reader.readAsDataURL(file);
 };
@@ -183,7 +182,7 @@ const openNew = () => {
     form.reset();
     submitted.value = false;
     categoryDialog.value = true;
-    thumbnailPreview.value = null;
+    photoPreview.value = null;
 };
 
 const hideDialog = () => {
@@ -198,7 +197,7 @@ const saveCategory = () => {
         onSuccess: () => {
             hideDialog();
             form.reset();
-            thumbnailPreview.value = null;
+            photoPreview.value = null;
             toast.add({ severity: 'success', summary: 'Successful', detail: 'Successfully Created!', life: 3000 });
         },
         onError: () => {
@@ -218,13 +217,13 @@ const updateCategory = () => {
         _method: 'put',
         name: form.name,
         is_active: form.is_active,
-        thumbnail: form.thumbnail,
+        photo: form.photo,
     };
 
     router.post(url, data, {
         onSuccess: () => {
             hideDialog();
-            thumbnailPreview.value = null;
+            photoPreview.value = null;
             form.reset();
             toast.add({ severity: 'success', summary: 'Successful', detail: 'Successfully Updated!', life: 3000 });
         },
@@ -238,20 +237,20 @@ const editCategory = (prod) => {
     categoryDialog.value = true;
     isEdit.value = true;
 
-    thumbnailPreview.value = null;
+    photoPreview.value = null;
     form.name = prod.name;
     form.is_active = prod.is_active;
-    form.thumbnail = prod.thumbnail;
+    form.photo = prod.photo;
     editingId.value = prod.id;
 };
 
 const confirmDeleteCategory = (prod) => {
     deleteCategoryDialog.value = true;
 
-    thumbnailPreview.value = null;
+    photoPreview.value = null;
     form.name = prod.name;
     form.is_active = prod.is_active;
-    form.thumbnail = prod.thumbnail;
+    form.photo = prod.photo;
     editingId.value = prod.id;
 };
 
