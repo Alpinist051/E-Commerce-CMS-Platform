@@ -1,6 +1,6 @@
 <template>
     <div>
-        <CrudComponent :config :items :filters :form>
+        <CrudComponent :form>
             <template #columns>
                 <Column field="name" header="Name"></Column>
                 <Column field="is_active" header="Status">
@@ -40,36 +40,10 @@
 </template>
 <script setup>
 import CrudComponent from '@/Components/CrudComponent.vue';
-import {useForm } from '@inertiajs/vue3';
+import { useForm } from '@inertiajs/vue3';
 
 const form = useForm({
     name: '',
     is_active: 1,
 });
-
-defineProps({
-    items: Object,
-    filters: {
-        type: Object,
-        default: () => ({
-            search: '',
-        }),
-    },
-});
-
-const config = {
-    title: 'Tags',
-    modelSingular: 'tag',
-    modelRaw: 'Tag',
-    resource: 'tags',
-    indexRoute: route('tags.index'),
-    indexRouteTrashed: route('tags.index', { trashed: true }),
-    storeRoute: route('tags.store'),
-    updateRoute: route('tags.update', '__ID__'),
-    deleteRoute: route('tags.destroy', '__ID__'),
-    bulkDeleteRoute: route('tags.bulk-destroy'),
-    bulkRestoreRoute: route('tags.bulk-restore'),
-    bulkForceDeleteRoute: route('tags.bulk-force-delete'),
-    exportRoute: route('tags.export'),
-};
 </script>
