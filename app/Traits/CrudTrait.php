@@ -12,13 +12,13 @@ use Illuminate\Support\Facades\Storage;
 
 trait CrudTrait
 {
+    public string $resource;
     public string $modelClass;
-    public string $componentPath;
     public string $storeRequestClass;
     public string $updateRequestClass;
-    public string $exportClass;
 
-    public string $resource;
+    public string $exportClass;
+    public string $componentPath;
 
     public function index(Request $request)
     {
@@ -34,6 +34,7 @@ trait CrudTrait
                     ->orWhere('updated_at', 'like', "%{$search}%");
             })
             ->when($request->trashed, fn($query) => $query->onlyTrashed())
+            ->latest()
             ->paginate($perPage);
 
         return Inertia::render($this->componentPath, [
@@ -81,7 +82,6 @@ trait CrudTrait
         $model = new $this->modelClass();
         $model->fill($validatedData);
         $model->save();
-
     }
 
     public function update(Request $request, $id)
@@ -167,7 +167,10 @@ trait CrudTrait
 
     public function logThisMethod()
     {
-        $backtrace = debug_backtrace();
-        logger()->info(__TRAIT__ . ' method called from : ' . $backtrace[1]['class']);
+        $log = false;
+        if ($log == true) {
+            $backtrace = debug_backtrace();
+            logger()->info(__TRAIT__ . ' method called from : ' . $backtrace[1]['class']);
+        }
     }
 }
