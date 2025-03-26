@@ -5,14 +5,13 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\TagStoreRequest;
 use App\Http\Requests\TagUpdateRequest;
-use App\Interfaces\TagServiceInterface;
 use App\Models\Tag;
-use App\Traits\ApiCrudTrait;
+use App\Traits\HasApiCrud;
 use App\Utils\CrudConfig;
 
 class TagController extends Controller
 {
-    use ApiCrudTrait;
+    use HasApiCrud;
 
     public function __construct()
     {

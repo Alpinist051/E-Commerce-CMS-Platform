@@ -6,12 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\TodoStoreRequest;
 use App\Http\Requests\TodoUpdateRequest;
 use App\Models\Todo;
-use App\Traits\ApiCrudTrait;
+use App\Traits\HasApiCrud;
 use App\Utils\CrudConfig;
 
 class TodoController extends Controller
 {
-    use ApiCrudTrait;
+    use HasApiCrud;
 
     public function __construct()
     {

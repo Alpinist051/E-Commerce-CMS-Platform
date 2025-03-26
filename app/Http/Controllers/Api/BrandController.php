@@ -6,12 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\BrandStoreRequest;
 use App\Http\Requests\BrandUpdateRequest;
 use App\Models\Brand;
-use App\Traits\ApiCrudTrait;
+use App\Traits\HasApiCrud;
 use App\Utils\CrudConfig;
 
 class BrandController extends Controller
 {
-    use ApiCrudTrait;
+    use HasApiCrud;
 
     public function __construct()
     {
