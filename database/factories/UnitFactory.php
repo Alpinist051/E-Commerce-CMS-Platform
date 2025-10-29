@@ -3,23 +3,29 @@
 namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
+use App\Models\BaseUnit;
+use App\Models\Unit;
 
-/**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Unit>
- */
 class UnitFactory extends Factory
 {
     /**
-     * Define the model's default state.
+     * The name of the factory's corresponding model.
      *
-     * @return array<string, mixed>
+     * @var string
      */
-    public function definition()
+    protected $model = Unit::class;
+
+    /**
+     * Define the model's default state.
+     */
+    public function definition(): array
     {
         return [
-            'name' => $this->faker->name(),
-            'short_name' => $this->faker->name(),
-            'is_active' => $this->faker->boolean(90),
+            'name' => fake()->name(),
+            'short_code' => fake()->word(),
+            'status' => fake()->boolean(),
+            'base_unit_id' => BaseUnit::factory(),
         ];
     }
 }
