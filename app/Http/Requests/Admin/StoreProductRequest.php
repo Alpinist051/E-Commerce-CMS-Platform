@@ -22,7 +22,7 @@ class StoreProductRequest extends FormRequest
             // Basic info
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['nullable', 'string', 'max:255', 'unique:products,slug'],
-            'thumbnail' => ['nullable', 'string'],
+            'thumbnail' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:7048'],
 
             'images' => ['nullable', 'array'],
             'images.*' => ['string'],
