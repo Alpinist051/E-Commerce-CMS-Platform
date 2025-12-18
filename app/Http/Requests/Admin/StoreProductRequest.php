@@ -14,53 +14,82 @@ class StoreProductRequest extends FormRequest
     public function rules(): array
     {
         return [
-            "category_id" => "required|exists:categories,id",
-            "brand_id" => "nullable|exists:brands,id",
-            "tax_id" => "nullable|exists:taxes,id",
+            // Basic relations
+            'category_id' => ['required', 'exists:categories,id'],
+            'brand_id' => ['nullable', 'exists:brands,id'],
+            'tax_id' => ['nullable', 'exists:taxes,id'],
 
-            "name" => "required|string|max:255",
-            "slug" => "nullable|string|max:255|unique:products,slug",
-            "thumbnail" => "nullable|string",
-            "images" => "nullable|array",
-            "images.*" => "string",
+            // Basic info
+            'name' => ['required', 'string', 'max:255'],
+            'slug' => ['nullable', 'string', 'max:255', 'unique:products,slug'],
+            'thumbnail' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:7048'],
 
-            "sku" => "nullable|string|max:255|unique:products,sku",
-            "barcode" => "nullable|string|max:255|unique:products,barcode",
-            "code" => "nullable|string|max:255",
+            'images' => ['nullable', 'array'],
+            'images.*' => ['string'],
 
-            "base_price" => "required|numeric|min:0",
-            "base_discount_price" => "nullable|numeric|min:0",
+            'sku' => ['nullable', 'string', 'max:255', 'unique:products,sku'],
+            'barcode' => ['nullable', 'string', 'max:255', 'unique:products,barcode'],
+            'code' => ['nullable', 'string', 'max:255', 'unique:products,code'],
 
-            "stock_status" => "required|string",
-            "stock_quantity" => "nullable|numeric",
+            // Pricing
+            'base_price' => ['required', 'numeric', 'min:0'],
+            'base_discount_price' => ['nullable', 'numeric', 'min:0', 'lt:base_price'],
 
-            "type" => "required|in:simple,variable",
+            // Product type
+            'type' => ['required', 'in:simple,variable'],
 
-            // warehouse usage for simple product
-            "warehouse_id" => "required_if:type,simple|nullable|exists:warehouses,id",
+            // ✅ SIMPLE: warehouse stocks
+            'stocks' => ['required_if:type,simple', 'array', 'min:1'],
+            'stocks.*.warehouse_id' => ['required', 'exists:warehouses,id'],
+            'stocks.*.quantity' => ['required', 'numeric', 'min:0'],
+            'stocks.*.alert_quantity' => ['nullable', 'numeric', 'min:0'],
 
-            "weight" => "nullable|numeric",
-            "dimensions" => "nullable|array",
-            "materials" => "nullable|array",
+            // Other fields
+            'weight' => ['nullable', 'numeric'],
+            'dimensions' => ['nullable', 'array'],
+            'materials' => ['nullable', 'array'],
 
-            "description" => "nullable|string",
-            "additional_info" => "nullable|string",
+            'description' => ['nullable', 'string'],
+            'additional_info' => ['nullable', 'string'],
 
-            "is_active" => "nullable|boolean",
+            'is_active' => ['nullable', 'boolean'],
 
-            "tag_ids" => "nullable|array",
-            "tag_ids.*" => "exists:tags,id",
+            // SEO
+            'meta_title' => ['nullable', 'string', 'max:255'],
+            'meta_description' => ['nullable', 'string', 'max:255'],
+            'meta_keywords' => ['nullable', 'string', 'max:255'],
 
-            // VARIATIONS (if variable)
-            "variations" => "required_if:type,variable|array",
-            "variations.*.sku" => "required_if:type,variable|string",
-            "variations.*.price" => "required_if:type,variable|numeric",
-            "variations.*.discount_price" => "nullable|numeric",
-            "variations.*.stock_quantity" => "required_if:type,variable|integer",
-            "variations.*.stock_status" => "required_if:type,variable|string",
-            "variations.*.image" => "nullable|string",
-            "variations.*.attribute_value_ids" => "required_if:type,variable|array|min:1",
-            "variations.*.attribute_value_ids.*" => "exists:product_attribute_values,id",
+            // Tags
+            'tag_ids' => ['nullable', 'array'],
+            'tag_ids.*' => ['integer', 'exists:tags,id'],
+
+            // ✅ VARIABLE: variations
+            'variations' => ['required_if:type,variable', 'array', 'min:1'],
+
+            'variations.*.sku' => ['required', 'string', 'max:255'],
+            'variations.*.price' => ['required', 'numeric', 'min:0'],
+            'variations.*.discount_price' => ['nullable', 'numeric', 'min:0', 'lt:variations.*.price'],
+            'variations.*.image' => ['nullable', 'string'],
+
+            // attribute values
+            'variations.*.attribute_value_ids' => ['required', 'array', 'min:1'],
+            'variations.*.attribute_value_ids.*' => ['integer', 'exists:product_attribute_values,id'],
+
+            // ✅ VARIABLE: warehouse stocks per variation
+            'variations.*.stocks' => ['required', 'array', 'min:1'],
+            'variations.*.stocks.*.warehouse_id' => ['required', 'exists:warehouses,id'],
+            'variations.*.stocks.*.quantity' => ['required', 'numeric', 'min:0'],
+            'variations.*.stocks.*.alert_quantity' => ['nullable', 'numeric', 'min:0'],
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return [
+            'tag_ids.*' => 'Tag',
+            'variations.*.attribute_value_ids.*' => 'Attribute value',
+            'variations.*.stocks.*.warehouse_id' => 'Warehouse',
+            
         ];
     }
 }
